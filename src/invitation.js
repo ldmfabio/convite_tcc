@@ -102,6 +102,31 @@ function fill(ctx, color, x, y, width, height) {
   ctx.fillRect(x, y, width, height)
 }
 
+function drawSubtitle(ctx, reference, course, errors) {
+  const prefix = 'Defesa pública '
+  const options = { width: 880, height: 60, max: 28, min: 21, weight: 400, limit: 2 }
+  // Stretch a clean strip of the original background over the sample subtitle.
+  ctx.drawImage(reference, 100, 516, options.width, 1, 100, 476, options.width, options.height)
+
+  if (!course) errors.course = 'Informe o curso.'
+  let layout = fit(ctx, [`${prefix}• ${course || 'Curso'}`], options)
+  if (!layout) {
+    errors.course = 'O nome do curso excede o espaço do convite. Reduza o texto.'
+    layout = fit(ctx, [`${prefix}• Ajuste o curso`], options)
+  }
+
+  const centerY = layout.lines.length === 1 ? 497 : 506
+  const top = centerY - layout.height / 2
+  ctx.save()
+  ctx.textAlign = 'center'
+  drawText(ctx, layout, WIDTH / 2, top, errors.course ? muted : ink)
+  ctx.textAlign = 'left'
+  ctx.fillStyle = '#bf1020'
+  const left = (WIDTH - ctx.measureText(layout.lines[0]).width) / 2
+  ctx.fillText('•', left + ctx.measureText(prefix).width, top + layout.leading / 2)
+  ctx.restore()
+}
+
 function participants(ctx, reference, data, errors) {
   const options = { width: 690, height: 66, max: 30, min: 22, limit: 2 }
   const rows = [
@@ -178,6 +203,7 @@ export function renderInvitation(canvas, reference, data) {
   fill(ctx, '#fff', 580, 1100, 119, 80)
   fill(ctx, '#fff', 860, 1100, 134, 80)
 
+  drawSubtitle(ctx, reference, data.course, errors)
   participants(ctx, reference, data, errors)
   cardText(ctx, data.title, 'Título do TCC', 'title', {
     x: 315, y: 969, width: 653, height: 130, max: 32, min: 23, color: '#194821',

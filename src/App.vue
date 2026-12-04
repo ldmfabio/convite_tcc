@@ -15,6 +15,7 @@ const form = reactive({
   advisorRole: 'Orientador',
   advisor: '',
   committee: [{ id: 0, name: '' }],
+  course: 'Bacharelado em Sistemas de Informação',
   title: '',
   date: '',
   time: '',
@@ -27,14 +28,15 @@ const data = computed(() => ({
   ...form,
   student: form.student.trim(),
   advisor: form.advisor.trim(),
+  course: form.course.trim(),
   title: form.title.trim(),
   place: form.place.trim(),
   committee: form.committee.map(({ name }) => name.trim()).filter(Boolean),
 }))
 const date = computed(() => formatDate(form.date))
 const complete = computed(() => {
-  const { student, advisor, title, time, place } = data.value
-  return Boolean(student && advisor && title && date.value && formatTime(time) && place)
+  const { student, advisor, course, title, time, place } = data.value
+  return Boolean(student && advisor && course && title && date.value && formatTime(time) && place)
 })
 const hasErrors = computed(() => Object.keys(errors.value).length > 0)
 const canDownload = computed(() => ready.value && complete.value && !hasErrors.value && !downloading.value)
@@ -178,6 +180,11 @@ async function download() {
 
         <fieldset>
           <legend>Trabalho</legend>
+          <div class="field">
+            <label for="course">Curso <span class="required" aria-hidden="true">*</span></label>
+            <input id="course" v-model="form.course" v-bind="fieldState('course')" required />
+            <p v-if="errors.course" id="course-error" class="error">{{ errors.course }}</p>
+          </div>
           <div class="field">
             <label for="title">Título do TCC <span class="required" aria-hidden="true">*</span></label>
             <textarea id="title" v-model="form.title" v-bind="fieldState('title')" rows="3" placeholder="Digite o título do trabalho" required></textarea>
